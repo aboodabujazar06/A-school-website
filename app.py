@@ -71,6 +71,6 @@ def student_page(student_id):
        connection.execute("UPDATE students SET quiz = ?, midterm = ?, final = ? WHERE id = ?", (quiz, midterm, final, student_id))
        connection.commit()
        connection.close()
-       return f"Quiz: {quiz}, Midterm: {midterm}, Final: {final}"
+       return redirect(f"/student/{student_id}")
     return render_template("student.html", student = student)
     
