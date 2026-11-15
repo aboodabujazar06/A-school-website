@@ -2,7 +2,7 @@
 <html lang="en">
  <head>
     <title>Student's Profile</title>
-    
+ </head>
 
  <body>
 
@@ -12,7 +12,23 @@
    <p>{{student[1]}}</p>
    <p>{{student[2]}}</p>
    <p>{{student[3]}}</p>
+   
+   <form method="post">
+      <label for="quiz">Quiz:</label>
+      <input id="quiz" type="number" name="quiz" min="0" max="20" value="{{ student[4] if student[4] is not none else''}}">
+      <label for="midterm">Midterm:</label>
+      <input id="midterm" type="number" name="midterm" min="0" max="30" value="{{ student[5] if student[5] is not none else''}}">
+      <label for="final">Final:</label>
+      <input id="final" type="number" name="final" min="0" max="50" value="{{ student[6] if student[6] is not none else''}}">
+      <button type="submit">Save Grades</button>
+      <p>Total: {{student[7] if student[7] is not none else'Not graded yet'}}</p>
+
+   </form>
+   
    <a href="/registeredstudents">Back to registered students</a>
+   <form action="/student/{{student[0]}}/delete" method="post" onsubmit="return confirm('Are you sure you want to delte this studetn?')">
+        <button type="submit">Delete Student</button>
+    </form>
  
  
 </body>

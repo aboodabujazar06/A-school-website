@@ -71,6 +71,23 @@ def student_page(student_id):
        connection.execute("UPDATE students SET quiz = ?, midterm = ?, final = ? WHERE id = ?", (quiz, midterm, final, student_id))
        connection.commit()
        connection.close()
-       return f"Quiz: {quiz}, Midterm: {midterm}, Final: {final}"
+       return redirect(f"/student/{student_id}")
     return render_template("student.html", student = student)
+
+
+
+@app.route("/student/<int:student_id>/delete", methods=["POST"])
+def delete_student(student_id):
+    connection = sqlite3.connect("students.db")
+    student = connection.execute("SELECT * FROM students WHERE id = ?", (student_id,)).fetchone()
     
+    if not student:
+        connection.close()
+        return "Student not found", 404
+    connection.execute("DELETE FROM students WHERE id = ?", (student_id,))
+    connection.commit()
+    connection.close()
+    
+    return redirect("/registeredstudents")
+
+
