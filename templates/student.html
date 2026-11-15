@@ -26,6 +26,9 @@
    </form>
    
    <a href="/registeredstudents">Back to registered students</a>
+   <form action="/student/{{student[0]}}/delete" method="post" onsubmit="return confirm('Are you sure you want to delte this studetn?')">
+        <button type="submit">Delete Student</button>
+    </form>
  
  
 </body>
