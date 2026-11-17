@@ -9,20 +9,67 @@ header{
     text-align: center;
    font-size: 40px;
    font-style: italic;
-   font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+   font-family: Impact, Charcoal, sans-serif;
+   
 }
 .homeCard{
  background-color: aqua;
    font-size: 25px;
    font-style: italic;
-   font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+   font-family: Impact, Charcoal, sans-serif;
   padding: 5px;
   text-decoration:none;
   border-radius: 15px;
+  white-space: nowrap;
+  
 }
 .home-actions{
     gap: 20px;
     display: flex;
-    padding: 40px;
+    padding: 20px;
     justify-content: center;
+    flex-wrap: wrap; 
+}
+.homeCard:hover{background-color: aquamarine;}
+
+.grades-form{
+    background-color: #000000;
+    flex-direction: column;
+    display: flex;
+    gap: 15px;
+    color: #ffffff;
+    padding: 10px;
+    font-size: 35px;
+    font-family: Arial, Helvetica, sans-serif;
+}
+.grades-form input{
+    font-size: 35px;
+    font-family: Impact, Charcoal, sans-serif;
+}
+.grades-form button{
+    font-size : 35px;
+    font-family: Impact, Charcoal, sans-serif;
+    background-color: rgb(6, 209, 40);
+}
+#delete-button{
+   font-size : 30px;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    background-color: #c41515;
+    color: #ffffff;
+}
+#delete-button:hover{background-color: #e74141;}
+.student-information{
+    font-size: 25px;
+    font-family: Arial, Helvetica, sans-serif;
+}
+.grades-form button:hover{background-color: rgb(117, 233, 102);}
+.grades-form input:hover{background-color: #ece1e1;}
+#registeredstudents-button{
+    font-size : 30px;
+    font-family:'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    text-decoration: none;
+    background-color: #201e1e;
+    color: #ffffff;
+    padding: 5px;
+    border: 1px;
 }
