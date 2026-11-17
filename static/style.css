@@ -13,7 +13,7 @@ header{
    
 }
 .homeCard{
- background-color: aqua;
+ background-color: #e2e8f0;
    font-size: 25px;
    font-style: italic;
    font-family: Impact, Charcoal, sans-serif;
@@ -21,7 +21,7 @@ header{
   text-decoration:none;
   border-radius: 15px;
   white-space: nowrap;
-  
+  color: #1f2937;
 }
 .home-actions{
     gap: 20px;
@@ -70,6 +70,27 @@ header{
     text-decoration: none;
     background-color: #201e1e;
     color: #ffffff;
-    padding: 5px;
+    
     border: 1px;
+}
+
+.student-in-registeredStudents{
+    
+    
+   font-size: 25px;
+   font-style: italic;
+   font-family: Impact, Charcoal, sans-serif;
+  padding: 5px;
+  
+  white-space: nowrap;
+  margin: 5px;
+  
+  margin-bottom: 20px;
+}
+
+.student-in-registeredStudents a{
+   text-decoration: none;
+   background-color: #e2e8f0;
+   padding: 5px;
+   border-radius: 5px;
 }

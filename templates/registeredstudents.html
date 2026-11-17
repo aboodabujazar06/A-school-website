@@ -1,25 +1,17 @@
-<!DOCTYPE html>
-<html lang="en">
- <head>
-    <title>Registered Students</title>
-    
- </head>
- <body>
+{% extends "layout.html" %}
+{%block body %}
 
    <header>
-        Here are the registered students
-    </header>
+        Welcome to registered students' page.
+        </header>
     {% for student in students %}
-    <p><a href="/student/{{student[0]}}"> {{student[1]}}</a></p>
-    <p>{{student[2]}}</p>
-    <p>{{student[3]}}</p>
+    <p class="student-in-registeredStudents"><a  href="/student/{{student[0]}}"> {{student[1]}}</a></p>
     
     {% endfor %}
 
     
     
     <a href="/">Home Page</a>
+    {% endblock%}
  
  
-</body>
-</html>
