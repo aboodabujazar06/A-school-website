@@ -1,19 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
- <head>
-    <title>Teachers' Porrtal</title>
-    
-
- <body>
-
-   <header>
+{% extends "layout.html" %}
+{% block body %}   
+<header>
         Welcome to Teachers' Portal
     </header>
-
-    <a href="/addstudent">Add a Student</a>
-    <br>
-    <a href="/registeredstudents">Registered Students</a>
- </head>
- 
-</body>
-</html>
+   <div class="home-actions">
+    <a href="/addstudent" class="homeCard" >👤Add a Student</a>
+    
+    <a href="/registeredstudents" class="homeCard">👤👤Registered Students</a>
+      </div>
+    {% endblock %}
