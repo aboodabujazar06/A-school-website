@@ -21,7 +21,7 @@ if  existing_user:
 connection.execute("INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)", (username, password_hash, "teacher"))
 connection.commit()
 connection.close()
-print("Admin account created successfully")
+print("Teacher account created successfully")
 
 
  

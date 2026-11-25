@@ -1,6 +1,5 @@
 import os
 import sqlite3
-
 from flask import Flask, redirect, render_template, request, session
 from werkzeug.security import check_password_hash
 
@@ -12,8 +11,17 @@ app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
 def index():
     if not session.get("user_id"):
         return redirect("/login")
+    connection = sqlite3.connect("students.db")
+    current_user = connection.execute(
+            "SELECT * FROM users WHERE user_id = ?",
+            (session["user_id"],),
+        ).fetchone()
+    connection.close()
+    if not current_user:
+        session.clear()
+        return redirect("/login")
 
-    return render_template("index.html")
+    return render_template("index.html", current_user = current_user)
 
 
 @app.route("/addstudent", methods=["GET", "POST"])
@@ -66,7 +74,7 @@ def add():
 
         return redirect("/")
 
-    return render_template("add_student.html")
+    return render_template("add_student.html", current_user = current_user)
 
 
 @app.route("/registeredstudents", methods=["GET"])
@@ -90,7 +98,14 @@ def student_page(student_id):
     student = connection.execute(
         "SELECT * FROM students WHERE id = ?", (student_id,)
     ).fetchone()
+    current_user = connection.execute(
+        "SELECT * FROM users WHERE user_id = ?", ([session["user_id"]])
+    ).fetchone()
     connection.close()
+    if not current_user:
+        session.clear()
+        return  redirect("/login")
+        
 
     if not student:
         return "Student not found", 404
@@ -124,7 +139,7 @@ def student_page(student_id):
 
         return redirect(f"/student/{student_id}")
 
-    return render_template("student.html", student=student)
+    return render_template("student.html", student=student, current_user = current_user)
 
 
 @app.route("/student/<int:student_id>/delete", methods=["POST"])
@@ -159,7 +174,7 @@ def delete_student(student_id):
     connection.commit()
     connection.close()
 
-    return redirect("/registeredstudents")
+    return redirect("/registeredstudents", )
 
 
 @app.route("/login", methods=["GET", "POST"])
