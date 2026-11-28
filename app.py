@@ -105,12 +105,19 @@ def student_page(student_id):
     if not current_user:
         session.clear()
         return  redirect("/login")
+
+    if current_user[3] == "student" and current_user[4] != student_id:
+        return "Access denied", 403
+        
+    
         
 
     if not student:
         return "Student not found", 404
-
     if request.method == "POST":
+        if current_user[3] not in ["admin", "teacher"]:
+            return "Access denied", 403
+        
         quiz = request.form.get("quiz")
         midterm = request.form.get("midterm")
         final = request.form.get("final")
