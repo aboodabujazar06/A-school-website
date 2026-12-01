@@ -1,11 +1,16 @@
 {% extends "layout.html" %}
 {% block body %}   
 <header>
-        Welcome to Teachers' Portal
+        Welcome to School's Portal
     </header>
    <div class="home-actions">
-    <a href="/addstudent" class="homeCard" >👤Add a Student</a>
-    
-    <a href="/registeredstudents" class="homeCard">👤👤Registered Students</a>
+   
+    {% if current_user[3] == "admin"%}
+    <a href="/addstudent" class="homeCard" >Add a Student</a>
+    {% endif %}
+    <a href="/registeredstudents" class="homeCard">Registered Students</a>
       </div>
+      <form action="/logout" method="post" >
+           <button type="submit" id = "logout2">Logout</button>
+      </form>
     {% endblock %}

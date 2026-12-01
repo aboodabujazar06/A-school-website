@@ -1,93 +1,246 @@
-from flask import Flask, render_template, request, redirect
+import os
 import sqlite3
+from flask import Flask, redirect, render_template, request, session
+from werkzeug.security import check_password_hash
+
 app = Flask(__name__)
+app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
+
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    if not session.get("user_id"):
+        return redirect("/login")
+    
+    connection = sqlite3.connect("students.db")
+    current_user = connection.execute(
+            "SELECT * FROM users WHERE user_id = ?",
+            (session["user_id"],),
+        ).fetchone()
+    connection.close()
+    if not current_user:
+        session.clear()
+        return redirect("/login")
+    if current_user[3] == "student":
+        return redirect(f"/student/{current_user[4]}")
+
+    return render_template("index.html", current_user = current_user)
+
 
 @app.route("/addstudent", methods=["GET", "POST"])
 def add():
+    if not session.get("user_id"):
+        return redirect("/login")
+
+    connection = sqlite3.connect("students.db")
+    current_user = connection.execute(
+        "SELECT * FROM users WHERE user_id = ?",
+        (session["user_id"],),
+    ).fetchone()
+    connection.close()
+
+    if not current_user:
+        session.clear()
+        return redirect("/login")
+
+    if current_user[3] != "admin":
+        return "Access denied", 403
+
     if request.method == "POST":
         name = request.form.get("name", "").strip()
-        national_id = request.form.get("national_id","").strip()
+        national_id = request.form.get("national_id", "").strip()
         age = request.form.get("age")
 
         if not name or not national_id or not age:
             return "Missing required fields", 400
-        
+
         try:
             age = int(age)
             if age < 1:
-                return  "Wrong age input", 400
+                return "Wrong age input", 400
         except ValueError:
-            return "Wrong age input", 400 
+            return "Wrong age input", 400
 
         connection = sqlite3.connect("students.db")
 
         try:
-            connection.execute("INSERT INTO students (name, national_id, age) VALUES(?, ?, ?)", (name, national_id, age))
+            connection.execute(
+                "INSERT INTO students (name, national_id, age) VALUES (?, ?, ?)",
+                (name, national_id, age),
+            )
             connection.commit()
         except sqlite3.IntegrityError:
             connection.rollback()
             return "National ID exists", 400
         finally:
             connection.close()
-          
-        return  redirect("/")
-    return render_template("add_student.html")
+
+        return redirect("/")
+
+    return render_template("add_student.html", current_user = current_user)
+
 
 @app.route("/registeredstudents", methods=["GET"])
 def show():
+    if not session.get("user_id"):
+        return redirect("/login")
+        
+
     connection = sqlite3.connect("students.db")
+    
+    current_user = connection.execute("SELECT * FROM users WHERE user_id = ?", ([session["user_id"]])).fetchone()
+    
+    if not current_user:
+        session.clear()
+        connection.close()
+        return redirect("/login")
+    if current_user[3] == "student":
+      connection.close()
+      return "Access denied", 403
     students = connection.execute("SELECT * FROM students").fetchall()
     connection.close()
-    return render_template("registeredstudents.html", students = students)
+    return render_template("registeredstudents.html", students=students)
+
 
 @app.route("/student/<int:student_id>", methods=["GET", "POST"])
 def student_page(student_id):
+    if not session.get("user_id"):
+        return redirect("/login")
+
     connection = sqlite3.connect("students.db")
-    student = connection.execute("SELECT * FROM students WHERE id = ?", (student_id,)).fetchone()
+    student = connection.execute(
+        "SELECT * FROM students WHERE id = ?", (student_id,)
+    ).fetchone()
+    current_user = connection.execute(
+        "SELECT * FROM users WHERE user_id = ?", ([session["user_id"]])
+    ).fetchone()
     connection.close()
+    if not current_user:
+        session.clear()
+        return  redirect("/login")
+
+    if current_user[3] == "student" and current_user[4] != student_id:
+        return "Access denied", 403
+        
+    
+        
+
     if not student:
         return "Student not found", 404
     if request.method == "POST":
-       quiz = request.form.get("quiz")
-       midterm = request.form.get("midterm")
-       final = request.form.get("final")
-       try:
-           quiz = int(quiz)
-           midterm = int(midterm)
-           final = int(final)
-       except (ValueError, TypeError):
-           return "Enter valid whole-number grades", 400
-       if quiz < 0 or quiz > 20:
-           return "Quiz must be between 0 and 20", 400
-       if midterm < 0 or midterm > 30:
-           return "Midterm must be between 0 and 30", 400
-       if final < 0 or final > 50:
-           return "Final must be between 0 and 50", 400
-       connection = sqlite3.connect("students.db")
-       connection.execute("UPDATE students SET quiz = ?, midterm = ?, final = ? WHERE id = ?", (quiz, midterm, final, student_id))
-       connection.commit()
-       connection.close()
-       return redirect(f"/student/{student_id}")
-    return render_template("student.html", student = student)
+        if current_user[3] not in ["admin", "teacher"]:
+            return "Access denied", 403
+        
+        quiz = request.form.get("quiz")
+        midterm = request.form.get("midterm")
+        final = request.form.get("final")
 
+        try:
+            quiz = int(quiz)
+            midterm = int(midterm)
+            final = int(final)
+        except (ValueError, TypeError):
+            return "Enter valid whole-number grades", 400
+
+        if quiz < 0 or quiz > 20:
+            return "Quiz must be between 0 and 20", 400
+        if midterm < 0 or midterm > 30:
+            return "Midterm must be between 0 and 30", 400
+        if final < 0 or final > 50:
+            return "Final must be between 0 and 50", 400
+
+        connection = sqlite3.connect("students.db")
+        connection.execute(
+            "UPDATE students SET quiz = ?, midterm = ?, final = ? WHERE id = ?",
+            (quiz, midterm, final, student_id),
+        )
+        connection.commit()
+        connection.close()
+
+        return redirect(f"/student/{student_id}")
+
+    return render_template("student.html", student=student, current_user = current_user)
 
 
 @app.route("/student/<int:student_id>/delete", methods=["POST"])
 def delete_student(student_id):
+    if not session.get("user_id"):
+        return redirect("/login")
+
     connection = sqlite3.connect("students.db")
-    student = connection.execute("SELECT * FROM students WHERE id = ?", (student_id,)).fetchone()
-    
+   
+    current_user = connection.execute(
+        "SELECT * FROM users WHERE user_id = ?",
+        (session["user_id"],),
+    ).fetchone()
+    connection.close()
+
+    if not current_user:
+        session.clear()
+        return redirect("/login")
+
+    if current_user[3] != "admin":
+        return "Access denied", 403
+
+    connection = sqlite3.connect("students.db")
+    connection.execute("PRAGMA foreign_keys = ON")
+    student = connection.execute(
+        "SELECT * FROM students WHERE id = ?", (student_id,)
+    ).fetchone()
+
     if not student:
         connection.close()
         return "Student not found", 404
-    connection.execute("DELETE FROM students WHERE id = ?", (student_id,))
-    connection.commit()
-    connection.close()
-    
-    return redirect("/registeredstudents")
+    try:
+        connection.execute("DELETE FROM users WHERE student_id =?", (student_id,))
+        connection.execute("DELETE FROM students WHERE id = ?", (student_id,))
+        connection.commit()
+    except(sqlite3.Error):
+        connection.rollback()
+        return "An error occured while processing", 500     
+    finally:
+        connection.close()
+
+    return redirect("/registeredstudents", )
 
 
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        if not username:
+            return "Empty name", 400
+        if not password:
+            return "Empty password", 400
+
+        connection = sqlite3.connect("students.db")
+        user = connection.execute(
+            "SELECT * FROM users WHERE username = ?", (username,)
+        ).fetchone()
+        connection.close()
+
+        print("User found:", user is not None)
+
+        if user:
+          print("Password matches:", check_password_hash(user[2], password))
+
+        
+
+        if not user:
+            return "Invalid username or password", 401
+        if not check_password_hash(user[2], password):
+            return "Invalid username or password", 401
+
+        session.clear()
+        session["user_id"] = user[0]
+        return redirect("/")
+
+    return render_template("login.html")
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
+    return redirect("/login")
