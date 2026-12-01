@@ -144,3 +144,25 @@ header{
 .grades_forstudent_form p {
     margin: 5;
 }
+#logout{
+    font-size : 25px;
+    font-family:'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    text-decoration: none;
+    background-color: #d12020;
+    color: #ffffff;
+    
+    border: 1px;
+}
+
+#logout2{
+    font-size : 25px;
+    font-family:'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    text-decoration: none;
+    background-color: #d12020;
+    color: #ffffff;
+    text-align: center;
+    border: 1px;
+    display: block;
+    margin: auto;
+    transform: translate(-30px);
+}

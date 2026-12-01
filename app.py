@@ -11,6 +11,7 @@ app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
 def index():
     if not session.get("user_id"):
         return redirect("/login")
+    
     connection = sqlite3.connect("students.db")
     current_user = connection.execute(
             "SELECT * FROM users WHERE user_id = ?",
@@ -20,6 +21,8 @@ def index():
     if not current_user:
         session.clear()
         return redirect("/login")
+    if current_user[3] == "student":
+        return redirect(f"/student/{current_user[4]}")
 
     return render_template("index.html", current_user = current_user)
 
@@ -81,11 +84,21 @@ def add():
 def show():
     if not session.get("user_id"):
         return redirect("/login")
+        
 
     connection = sqlite3.connect("students.db")
+    
+    current_user = connection.execute("SELECT * FROM users WHERE user_id = ?", ([session["user_id"]])).fetchone()
+    
+    if not current_user:
+        session.clear()
+        connection.close()
+        return redirect("/login")
+    if current_user[3] == "student":
+      connection.close()
+      return "Access denied", 403
     students = connection.execute("SELECT * FROM students").fetchall()
     connection.close()
-
     return render_template("registeredstudents.html", students=students)
 
 
@@ -155,6 +168,7 @@ def delete_student(student_id):
         return redirect("/login")
 
     connection = sqlite3.connect("students.db")
+   
     current_user = connection.execute(
         "SELECT * FROM users WHERE user_id = ?",
         (session["user_id"],),
@@ -169,6 +183,7 @@ def delete_student(student_id):
         return "Access denied", 403
 
     connection = sqlite3.connect("students.db")
+    connection.execute("PRAGMA foreign_keys = ON")
     student = connection.execute(
         "SELECT * FROM students WHERE id = ?", (student_id,)
     ).fetchone()
@@ -176,10 +191,15 @@ def delete_student(student_id):
     if not student:
         connection.close()
         return "Student not found", 404
-
-    connection.execute("DELETE FROM students WHERE id = ?", (student_id,))
-    connection.commit()
-    connection.close()
+    try:
+        connection.execute("DELETE FROM users WHERE student_id =?", (student_id,))
+        connection.execute("DELETE FROM students WHERE id = ?", (student_id,))
+        connection.commit()
+    except(sqlite3.Error):
+        connection.rollback()
+        return "An error occured while processing", 500     
+    finally:
+        connection.close()
 
     return redirect("/registeredstudents", )
 

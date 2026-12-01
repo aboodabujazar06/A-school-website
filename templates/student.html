@@ -1,8 +1,14 @@
 {% extends "layout.html" %}
 {% block body %}
-   <header>
+    {% if current_user[3] == "admin" or current_user[3] == "teacher"%}
+<header>
         Welcome to {{student[1]}}'s page
     </header>
+    {% else %}
+    <header>
+      Welcome to your page
+    </header>
+    {% endif %}
     <div class="student-information">
       <p>Name: {{student[1]}}</p>
    <p>National ID: {{student[2]}}</p>
@@ -29,6 +35,7 @@
     <p>Quiz: {{student [4] if student[4] is not none else "-"}}</p>
     <p>Midterm: {{student [5] if student[5] is not none else "-"}}</p>
     <p>Final: {{student [6] if student[6] is not none else "-"}}</p>
+    <p>Total: {{student[7] if student[7] is not none else'Not graded yet'}}</p>
    </div>
    {% endif %}
    
@@ -42,8 +49,13 @@
         <br>
       </form>
     </div>
+    <a id="registeredstudents-button" href="/registeredstudents">Back to registered students</a>
  {% endif %}
-     <a id="registeredstudents-button" href="/registeredstudents">Back to registered students</a>
+    {% if current_user[3] == "student" %}
+      <form action="/logout" method="post">
+           <button type="submit" id="logout">Logout</button>
+      </form>
+    {% endif %}
    
  {% endblock %}
  

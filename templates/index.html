@@ -4,12 +4,13 @@
         Welcome to School's Portal
     </header>
    <div class="home-actions">
+   
     {% if current_user[3] == "admin"%}
     <a href="/addstudent" class="homeCard" >Add a Student</a>
     {% endif %}
     <a href="/registeredstudents" class="homeCard">Registered Students</a>
       </div>
-      <form action="/logout" method="post">
-           <button type="submit">Logout</button>
+      <form action="/logout" method="post" >
+           <button type="submit" id = "logout2">Logout</button>
       </form>
     {% endblock %}
