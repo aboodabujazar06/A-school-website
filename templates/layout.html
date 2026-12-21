@@ -5,6 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="{{url_for('static', filename='style.css')}}">
+    {% if request.endpoint == "login" %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='login.css') }}">
+{% endif %}
  </head>
 
  <body>

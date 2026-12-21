@@ -1,0 +1,109 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 24px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: #f4f6f8;
+    color: #1f2937;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    margin: 0 0 24px;
+    padding: 0;
+    font-family: Impact, Arial, sans-serif;
+    font-size: 36px;
+    font-style: italic;
+    text-align: center;
+    color: #1f2937;
+}
+
+form[action="/login"] {
+    display: block;
+    width: 100%;
+    max-width: 380px;
+    margin: 0;
+    padding: 30px;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(31, 41, 55, 0.08);
+}
+
+form[action="/login"] label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+}
+
+form[action="/login"] input {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    margin-bottom: 22px;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #1f2937;
+    font-family: inherit;
+    font-size: 16px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+form[action="/login"] input:focus {
+    outline: none;
+    border-color: #475569;
+    box-shadow: 0 0 0 3px rgba(71, 85, 105, 0.15);
+}
+
+form[action="/login"] br {
+    display: none;
+}
+
+form[action="/login"] button {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background-color: #1f2937;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+form[action="/login"] button:hover {
+    background-color: #334155;
+}
+
+form[action="/login"] button:focus-visible {
+    outline: 3px solid #475569;
+    outline-offset: 3px;
+}
+
+@media (max-width: 400px) {
+    body {
+        padding: 18px;
+    }
+
+    form[action="/login"] {
+        padding: 24px;
+    }
+
+    header {
+        font-size: 32px;
+    }
+}

@@ -62,12 +62,15 @@ def add():
             return "Wrong age input", 400
 
         connection = sqlite3.connect("students.db")
+        connection.execute("PRAGMA foreign_keys = ON")
 
         try:
-            connection.execute(
+            cursor = connection.execute(
                 "INSERT INTO students (name, national_id, age) VALUES (?, ?, ?)",
                 (name, national_id, age),
             )
+            student_id = cursor.lastrowid
+            connection.execute("INSERT INTO grades (student_id, subject_id) SELECT ?, id from subjects" , (student_id,))
             connection.commit()
         except sqlite3.IntegrityError:
             connection.rollback()
@@ -121,6 +124,7 @@ def student_page(student_id):
 
     if current_user[3] == "student" and current_user[4] != student_id:
         return "Access denied", 403
+   
         
     
         
@@ -134,11 +138,13 @@ def student_page(student_id):
         quiz = request.form.get("quiz")
         midterm = request.form.get("midterm")
         final = request.form.get("final")
+        subject_id = request.form.get("subject_id", "")
 
         try:
             quiz = int(quiz)
             midterm = int(midterm)
             final = int(final)
+            subject_id = int(subject_id)
         except (ValueError, TypeError):
             return "Enter valid whole-number grades", 400
 
@@ -150,16 +156,38 @@ def student_page(student_id):
             return "Final must be between 0 and 50", 400
 
         connection = sqlite3.connect("students.db")
+        
+        subject_record = connection.execute("SELECT teacher_id FROM subjects WHERE id = ?", (subject_id,)).fetchone()
+        if not subject_record:
+            connection.close()
+            return "Subject Not found", 404
+
+        if current_user[3] == "teacher" and subject_record[0] != current_user[0]:
+            connection.close()
+            return "Access Denied", 403
         connection.execute(
-            "UPDATE students SET quiz = ?, midterm = ?, final = ? WHERE id = ?",
-            (quiz, midterm, final, student_id),
+            "UPDATE grades SET quiz = ?, midterm = ?, final = ? WHERE student_id = ? AND subject_id = ?",
+            (quiz, midterm, final, student_id, subject_id),
         )
+        
         connection.commit()
         connection.close()
 
         return redirect(f"/student/{student_id}")
-
-    return render_template("student.html", student=student, current_user = current_user)
+    connection = sqlite3.connect("students.db")
+    student_grades = connection.execute("SELECT subjects.name, grades.total, grades.quiz, grades.midterm, grades.final, subjects.id FROM subjects JOIN grades ON grades.subject_id = subjects.id WHERE grades.student_id = ?", (student_id,)).fetchall()
+    if current_user[3] == "teacher":
+        student_grades = connection.execute(
+       "SELECT subjects.name, grades.total, grades.quiz, grades.midterm, grades.final, subjects.id FROM subjects JOIN grades ON grades.subject_id = subjects.id WHERE grades.student_id = ? AND subjects.teacher_id = ?",
+       (student_id, current_user[0]),
+       ).fetchall()
+    else:
+      student_grades = connection.execute(
+             "SELECT subjects.name, grades.total, grades.quiz, grades.midterm, grades.final, subjects.id FROM subjects JOIN grades ON grades.subject_id = subjects.id WHERE grades.student_id = ?",
+             (student_id,),
+             ).fetchall()
+    connection.close()
+    return render_template("student.html", student=student, current_user = current_user, student_grades = student_grades)
 
 
 @app.route("/student/<int:student_id>/delete", methods=["POST"])

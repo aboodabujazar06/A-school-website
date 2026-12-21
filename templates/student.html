@@ -1,61 +1,108 @@
 {% extends "layout.html" %}
 {% block body %}
-    {% if current_user[3] == "admin" or current_user[3] == "teacher"%}
-<header>
-        Welcome to {{student[1]}}'s page
-    </header>
-    {% else %}
-    <header>
-      Welcome to your page
-    </header>
-    {% endif %}
-    <div class="student-information">
-      <p>Name: {{student[1]}}</p>
-   <p>National ID: {{student[2]}}</p>
-   <p>Age: {{student[3]}}</p>
-    </div>
-   
-   {% if current_user[3] == "admin" or current_user[3] == "teacher"%}
-   <form method="post" class="grades-form">
-      <label for="quiz">Quiz:</label>
-      <input id="quiz" type="number" name="quiz" min="0" max="20" value="{{ student[4] if student[4] is not none else''}}">
-      <label for="midterm">Midterm:</label>
-      <input id="midterm" type="number" name="midterm" min="0" max="30" value="{{ student[5] if student[5] is not none else''}}">
-      <label for="final">Final:</label>
-      <input id="final" type="number" name="final" min="0" max="50" value="{{ student[6] if student[6] is not none else''}}">
-      
-      <button type="submit">Save Grades</button>
-      
-      <p>Total: {{student[7] if student[7] is not none else'Not graded yet'}}</p>
 
-   </form>
-   
-   {% else %}
-   <div class = "grades_forstudent_form">
-    <p>Quiz: {{student [4] if student[4] is not none else "-"}}</p>
-    <p>Midterm: {{student [5] if student[5] is not none else "-"}}</p>
-    <p>Final: {{student [6] if student[6] is not none else "-"}}</p>
-    <p>Total: {{student[7] if student[7] is not none else'Not graded yet'}}</p>
-   </div>
-   {% endif %}
-   
-   <br>
-    {% if current_user[3] == "admin"%}
-    <div>
-      <form action="/student/{{student[0]}}/delete" method="post" onsubmit="return confirm('Are you sure you want to delete this student?')">
-        <button id = "delete-button" type="submit">Delete Student</button>
-        
-        <br>
-        <br>
-      </form>
-    </div>
-    <a id="registeredstudents-button" href="/registeredstudents">Back to registered students</a>
- {% endif %}
-    {% if current_user[3] == "student" %}
-      <form action="/logout" method="post">
-           <button type="submit" id="logout">Logout</button>
-      </form>
-    {% endif %}
-   
- {% endblock %}
- 
+{% if current_user[3] in ["admin", "teacher"] %}
+    <header>Welcome to {{ student[1] }}'s page</header>
+{% else %}
+    <header>Welcome to your page</header>
+{% endif %}
+
+<div class="student-information">
+    <p>Name: {{ student[1] }}</p>
+    <p>National ID: {{ student[2] }}</p>
+    <p>Age: {{ student[3] }}</p>
+</div>
+
+{% for subject in student_grades %}
+    <section class="subject-grades">
+        <h2>{{ subject[0] }}</h2>
+
+        {% if current_user[3] in ["admin", "teacher"] %}
+            <form method="post" class="grades-form">
+                <input
+                    type="hidden"
+                    name="subject_id"
+                    value="{{ subject[5] }}"
+                >
+
+                <label for="quiz-{{ subject[5] }}">Quiz:</label>
+                <input
+                    id="quiz-{{ subject[5] }}"
+                    type="number"
+                    name="quiz"
+                    min="0"
+                    max="20"
+                    value="{{ subject[2] if subject[2] is not none else '' }}"
+                    required
+                >
+
+                <label for="midterm-{{ subject[5] }}">Midterm:</label>
+                <input
+                    id="midterm-{{ subject[5] }}"
+                    type="number"
+                    name="midterm"
+                    min="0"
+                    max="30"
+                    value="{{ subject[3] if subject[3] is not none else '' }}"
+                    required
+                >
+
+                <label for="final-{{ subject[5] }}">Final:</label>
+                <input
+                    id="final-{{ subject[5] }}"
+                    type="number"
+                    name="final"
+                    min="0"
+                    max="50"
+                    value="{{ subject[4] if subject[4] is not none else '' }}"
+                    required
+                >
+
+                <button type="submit">Save Grades</button>
+
+                <p>
+                    Total:
+                    {{ subject[1] if subject[1] is not none else 'Not graded yet' }}
+                </p>
+            </form>
+
+        {% else %}
+            <div class="grades_forstudent_form">
+                <p>Quiz: {{ subject[2] if subject[2] is not none else '-' }}</p>
+                <p>Midterm: {{ subject[3] if subject[3] is not none else '-' }}</p>
+                <p>Final: {{ subject[4] if subject[4] is not none else '-' }}</p>
+                <p>
+                    Total:
+                    {{ subject[1] if subject[1] is not none else 'Not graded yet' }}
+                </p>
+            </div>
+        {% endif %}
+    </section>
+
+{% else %}
+    <p>No subjects available to display.</p>
+{% endfor %}
+
+{% if current_user[3] == "admin" %}
+    <form
+        action="/student/{{ student[0] }}/delete"
+        method="post"
+        onsubmit="return confirm('Are you sure you want to delete this student?')"
+    >
+        <button id="delete-button" type="submit">Delete Student</button>
+    </form>
+{% endif %}
+
+{% if current_user[3] in ["admin", "teacher"] %}
+    <a id="registeredstudents-button" href="/registeredstudents">
+        Back to registered students
+    </a>
+{% endif %}
+
+{% if current_user[3] == "student" %}
+    <form action="/logout" method="post">
+        <button type="submit" id="logout">Logout</button>
+    </form>
+{% endif %}
+
+{% endblock %}
