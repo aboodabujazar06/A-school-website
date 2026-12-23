@@ -251,12 +251,6 @@ def login():
         ).fetchone()
         connection.close()
 
-        print("User found:", user is not None)
-
-        if user:
-          print("Password matches:", check_password_hash(user[2], password))
-
-        
 
         if not user:
             return "Invalid username or password", 401
