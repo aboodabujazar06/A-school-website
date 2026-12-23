@@ -7,5 +7,5 @@ VALUES
     ('Physical Education'),
     ('English'),
     ('Computer Education'),
-    ('Arts'),
+    ('Arts')
 ON CONFLICT(name) DO NOTHING;
