@@ -6,7 +6,8 @@
    </header>
 
 <form action="/addstudent" method="post" class="add-astudent">
-    <label for="name">Student Name:</label>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"> 
+   <label for="name">Student Name:</label>
     <input id="name" name="name" type="text" required>
     
 

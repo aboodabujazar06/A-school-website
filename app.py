@@ -2,9 +2,11 @@ import os
 import sqlite3
 from flask import Flask, redirect, render_template, request, session
 from werkzeug.security import check_password_hash
+from flask_wtf.csrf import CSRFProtect
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
+CSRFProtect(app)
 
 
 @app.route("/")

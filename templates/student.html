@@ -19,6 +19,7 @@
 
         {% if current_user[3] in ["admin", "teacher"] %}
             <form method="post" class="grades-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input
                     type="hidden"
                     name="subject_id"
@@ -89,6 +90,7 @@
         method="post"
         onsubmit="return confirm('Are you sure you want to delete this student?')"
     >
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button id="delete-button" type="submit">Delete Student</button>
     </form>
 {% endif %}
@@ -101,6 +103,7 @@
 
 {% if current_user[3] == "student" %}
     <form action="/logout" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit" id="logout">Logout</button>
     </form>
 {% endif %}

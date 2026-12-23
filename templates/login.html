@@ -2,6 +2,7 @@
 {% block body %}
 <header>Login</header>
 <form method="post" action="/login">
+   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"> 
 <label for="username">username</label>
 <input id="username" type="text" name = "username" required>
 <br>

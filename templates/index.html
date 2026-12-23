@@ -11,6 +11,7 @@
     <a href="/registeredstudents" class="homeCard">Registered Students</a>
       </div>
       <form action="/logout" method="post" >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"> 
            <button type="submit" id = "logout2">Logout</button>
       </form>
     {% endblock %}
