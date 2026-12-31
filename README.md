@@ -16,7 +16,7 @@ The admin can create an account for each student using a script in the terminal.
 After logging in, the student is taken directly to their own page. They can see their Quiz, Midterm, Final, and Total grades for each of the eight subjects. Students can only view their own page, and they cannot edit their grades. At the bottom of the page, they can log out using the "Logout" button.
 
 ## Admin Features
-The admin can manage all students and their grades on the website. The admin account is created using a script in the terminal.
+The admin can manage all students and their grades on the website. The admin account is created using a script in the terminal, When selecting "Registered Students", the admin can open a student's page, edit grades for all subjects, and delete the student along with their account and grades.
 
 After signing in, the admin will find two links: "Add a Student" and "Registered Students", as well as a "Logout" button. When selecting "Add a Student", a form will appear with fields for the student's name, national ID, and age. A "Home Page" link is also available.
 
@@ -34,10 +34,10 @@ the responsibilities of the main file of the system(app.py) are defining routes 
 - Sets constraints, such as unique national IDs, an age greater than zero, and minimum and maximum grade values.
 - Defines "total" as an automatically calculated sum of "quiz", "midterm", and "final". 
 
-### seed_subjcts.sql
+### seed_subjects.sql
 Inserts the names of the eight subjects into the "subjects" table. It uses ON CONFLICT(name) DO NOTHING to skip subject names that already exist. 
 
-#### templates/
+### templates/
 
 #### layout.html
 The common structure for all the files in "templates/"
@@ -68,16 +68,16 @@ The style sheet for the log in page
 ### Account Management Scripts
 
 #### create_admin.py
-The responsible script for creating the admin's acoount
+The responsible script for creating the admin's account
 
-#### creat_teacher.py
-The responsible script for creating a teacher's acoount
+#### create_teacher.py
+The responsible script for creating a teacher's account
 
 #### create_student.py
-The responsible script for creating a student's acoount that already exists, and connecting it to its record, using his/her ID number as a username
+The responsible script for creating a student's account that already exists in the data base, and connecting it to its record, using his/her ID number as a username
 
 #### reset_teacher_password.py
-Rsetting the password for a existing teacher account
+Resetting the password for an existing teacher account
 
 ### requirements.txt
 A list containing all required Python libraries, in addition to their versions, in order to install them when setting up the program.
@@ -248,3 +248,17 @@ Enter the exact national ID saved for that student, then choose a password when 
 The script finds the existing student record and creates a login account linked to it through users.student_id.
 
 The student can then log in using their national ID as the username and the password you chose.
+
+## Design Decisions
+
+### Separating Student Records from User Accounts
+Separating students from users allows adding a student before creating a login account. Teachers and admins can also have accounts without student records.
+
+### Storing Grades in a Separate Table
+Each student has a separate grade record for each subject. Using student_id and subject_id as a combined primary key prevents duplicate records for the same student and subject.
+
+### Checking Permissions on the Server
+Flask checks the user's role and permissions before allowing an action. Checking permissions on the server protects the data from unauthorized requests.
+
+## Acknowledgements
+I used ChatGPT to understand concepts, review the database and permissions, fix errors, and help write parts of the code and README, however, I was the primary engine of the project, the use of chatGPT is to get its consulting, and instructions in some parts of the code ONLY.
