@@ -1,5 +1,6 @@
 # A school website
-
+## the video's link on Youtube:
+https://youtu.be/uzHTc1KtqNI
 ## Description
 School's Portal is a web application for managing high school students and their grades across eight subjects. It is built with Python, Flask, and SQLite and provides separate access for administrators, teachers, and students.
 
