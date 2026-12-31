@@ -84,6 +84,8 @@
     <p>No subjects available to display.</p>
 {% endfor %}
 
+<!-- AI assistance: ChatGPT helped me with this delete form,
+     including the confirmation message and CSRF token. -->
 {% if current_user[3] == "admin" %}
     <form
         action="/student/{{ student[0] }}/delete"

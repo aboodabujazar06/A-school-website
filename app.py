@@ -33,7 +33,8 @@ def index():
 def add():
     if not session.get("user_id"):
         return redirect("/login")
-
+    # AI assistance: ChatGPT helped me write and debug this part,
+    # including input validation and database error handling.  
     connection = sqlite3.connect("students.db")
     current_user = connection.execute(
         "SELECT * FROM users WHERE user_id = ?",
@@ -120,6 +121,10 @@ def student_page(student_id):
         "SELECT * FROM users WHERE user_id = ?", ([session["user_id"]])
     ).fetchone()
     connection.close()
+
+# AI assistance: ChatGPT helped me with this access check,
+# which prevents students from viewing other students' records
+    
     if not current_user:
         session.clear()
         return  redirect("/login")
@@ -176,6 +181,10 @@ def student_page(student_id):
         connection.close()
 
         return redirect(f"/student/{student_id}")
+
+    # AI assistance: ChatGPT helped me with these queries, which show
+# teachers only their own subjects, while other users see all grades.
+
     connection = sqlite3.connect("students.db")
     student_grades = connection.execute("SELECT subjects.name, grades.total, grades.quiz, grades.midterm, grades.final, subjects.id FROM subjects JOIN grades ON grades.subject_id = subjects.id WHERE grades.student_id = ?", (student_id,)).fetchall()
     if current_user[3] == "teacher":
@@ -236,6 +245,10 @@ def delete_student(student_id):
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
+
+# AI assistance: ChatGPT helped me with this login logic,
+# including input validation and password hash checking.
+    
     if request.method == "POST":
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")

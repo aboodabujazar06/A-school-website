@@ -1,6 +1,7 @@
 {% extends "layout.html" %}
 {% block body %}
 <header>Login</header>
+<!-- AI assistance: ChatGPT helped me add CSRF protection to this form. -->
 <form method="post" action="/login">
    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"> 
 <label for="username">username</label>
